@@ -3,7 +3,7 @@
 
 import { 
   getTodos, 
-  fetchTodos,
+  fetchTodos, 
   addTodo, 
   toggleTodo, 
   deleteTodoFromState, 
@@ -15,15 +15,16 @@ import {
   updateCounter,
   showStatus,
   hideStatus,
-  showError
+  renderAddTodoModal,
+  renderDeleteModal,
+  renderErrorModal
 } from './render.js';
 
 // Змінна для тимчасового збереження ID завдання, яке планується видалити
 let todoIdToDelete = null;
 
-// Отримуємо екземпляри модальних вікон Bootstrap
-const getAddModal = () => bootstrap.Modal.getOrCreateInstance(document.getElementById('addTodoModal'));
-const getDeleteModal = () => bootstrap.Modal.getOrCreateInstance(document.getElementById('deleteConfirmModal'));
+// Отримуємо єдиний екземпляр модального вікна Bootstrap
+const getAppModal = () => bootstrap.Modal.getOrCreateInstance(document.getElementById('appModal'));
 
 /**
  * Оновити весь інтерфейс (рендеринг списку + лічильники)
@@ -38,15 +39,27 @@ function refreshUI() {
  * Відкрити модальне вікно для додавання нової задачі
  */
 function newTodo() {
+  // 1. Рендеримо форму додавання в модалку
+  renderAddTodoModal();
+
   const input = document.getElementById('todoTextInput');
   input.value = '';
   input.classList.remove('is-invalid');
 
-  const modal = getAddModal();
+  // 2. Навішуємо слухачі подій на динамічно створені елементи
+  document.getElementById('saveTodoBtn').addEventListener('click', saveTodo);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      saveTodo();
+    }
+  });
+
+  // 3. Показуємо модалку
+  const modal = getAppModal();
   modal.show();
 
   // Фокусуємо поле введення після показу модалки
-  const modalElement = document.getElementById('addTodoModal');
+  const modalElement = document.getElementById('appModal');
   modalElement.addEventListener('shown.bs.modal', () => {
     input.focus();
   }, { once: true });
@@ -66,11 +79,10 @@ async function saveTodo() {
 
   try {
     showStatus('Збереження завдання...');
-    // Додаємо в стан та очікуємо успішного збереження в Firebase
     await addTodo(text);
 
     // Закриваємо модальне вікно
-    getAddModal().hide();
+    getAppModal().hide();
 
     // Оновлюємо UI
     refreshUI();
@@ -105,7 +117,15 @@ async function checkTodo(id) {
  */
 function deleteTodo(id) {
   todoIdToDelete = id;
-  getDeleteModal().show();
+  
+  // 1. Рендеримо вікно підтвердження у модалку
+  renderDeleteModal();
+
+  // 2. Навішуємо обробник події підтвердження
+  document.getElementById('confirmDeleteBtn').addEventListener('click', confirmDelete);
+
+  // 3. Показуємо модалку
+  getAppModal().show();
 }
 
 /**
@@ -123,8 +143,17 @@ async function confirmDelete() {
       hideStatus();
     }
   }
-  getDeleteModal().hide();
+  getAppModal().hide();
   refreshUI();
+}
+
+/**
+ * Відображає помилку через універсальне модальне вікно
+ * @param {string} message Повідомлення про помилку
+ */
+function showError(message) {
+  renderErrorModal(message);
+  getAppModal().show();
 }
 
 // Прив'язуємо функції до глобального об'єкту window, 
@@ -133,21 +162,8 @@ window.newTodo = newTodo;
 window.checkTodo = checkTodo;
 window.deleteTodo = deleteTodo;
 
-// Налаштування слухачів подій для модальних вікон
+// Налаштування слухачів подій для ініціалізації
 document.addEventListener('DOMContentLoaded', async () => {
-  // Кнопка збереження завдання
-  document.getElementById('saveTodoBtn').addEventListener('click', saveTodo);
-
-  // Додавання завдання при натисканні клавіші Enter у полі введення
-  document.getElementById('todoTextInput').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      saveTodo();
-    }
-  });
-
-  // Кнопка підтвердження видалення завдання
-  document.getElementById('confirmDeleteBtn').addEventListener('click', confirmDelete);
-
   // Завантажуємо існуючі завдання з Firebase перед початковим рендерингом
   try {
     showStatus('Завантаження завдань...');

@@ -5,28 +5,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
+  <!-- Підключаємо Bootstrap 5 CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Підключаємо наші кастомні стилі -->
+  <link rel="stylesheet" href="style.css">
+  
   <title>TODO App</title>
-  <style>
-    #status-container {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      background-color: rgba(255, 255, 255, 0.2); 
-      backdrop-filter: blur(6px); 
-      -webkit-backdrop-filter: blur(6px);
-      z-index: 10000; 
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-    }
-    #status-container.d-none {
-      display: none !important;
-    }
-  </style>
 </head>
 
 <body>
@@ -37,75 +21,25 @@
       <span>Unchecked count: <span id="unchecked-count">0</span></span>
     </div>
     <button class="btn btn-primary mb-3" onClick="newTodo()">New TODO</button>
+    
+    <!-- Контейнер для спінера завантаження -->
     <div id="status-container" class="d-none">
       <div class="spinner-border text-primary mb-2" role="status" style="width: 3.5rem; height: 3.5rem;">
         <span class="visually-hidden">Loading...</span>
       </div>
       <span id="status-text" class="text-dark fw-semibold fs-5">Завантаження...</span>
     </div>
+    
     <ul id="todo-list" class="list-group">
       <!-- Елементи завантажуються динамічно -->
     </ul>
   </div>
 
-  <!-- Модальне вікно для додавання завдання -->
-  <div class="modal fade" id="addTodoModal" tabindex="-1" aria-labelledby="addTodoModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="addTodoModalLabel">Додати нове завдання</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <div class="mb-3">
-            <label for="todoTextInput" class="form-label">Опис завдання</label>
-            <input type="text" class="form-control" id="todoTextInput" placeholder="Що потрібно зробити?" required>
-            <div id="todoInputFeedback" class="invalid-feedback">
-              Будь ласка, введіть опис завдання.
-            </div>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Скасувати</button>
-          <button type="button" class="btn btn-primary" id="saveTodoBtn">Зберегти</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Модальне вікно для підтвердження видалення -->
-  <div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-labelledby="deleteConfirmModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="deleteConfirmModalLabel">Підтвердження видалення</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          Ви впевнені, що хочете видалити це завдання?
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Скасувати</button>
-          <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Видалити</button>
-        </div>
-      </div>
-    </div>
-  </div>
-  
-  <!-- Модальне вікно для відображення помилок -->
-  <div class="modal fade" id="errorModal" tabindex="-1" aria-labelledby="errorModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header bg-danger text-white">
-          <h5 class="modal-title" id="errorModalLabel">Помилка</h5>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body" id="errorModalBody">
-          Помилка при виконанні операції.
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Ок</button>
-        </div>
+  <!-- Універсальне модальне вікно (контент рендериться динамічно) -->
+  <div class="modal fade" id="appModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" id="appModalDialog">
+      <div class="modal-content" id="appModalContent">
+        <!-- Контент генерується динамічно -->
       </div>
     </div>
   </div>

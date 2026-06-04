@@ -5,6 +5,11 @@ const list = document.getElementById('todo-list');
 const itemCountSpan = document.getElementById('item-count');
 const uncheckedCountSpan = document.getElementById('unchecked-count');
 
+const statusContainer = document.getElementById('status-container');
+const statusText = document.getElementById('status-text');
+const modalContent = document.getElementById('appModalContent');
+const modalDialog = document.getElementById('appModalDialog');
+
 /**
  * Генерує HTML-рядок для однієї справи
  * @param {Object} todo Об'єкт справи
@@ -51,10 +56,6 @@ export function updateCounter(counts) {
   uncheckedCountSpan.textContent = counts.unchecked;
 }
 
-const statusContainer = document.getElementById('status-container');
-const statusText = document.getElementById('status-text');
-const errorModalBody = document.getElementById('errorModalBody');
-
 /**
  * Показує індикатор завантаження з відповідним текстом
  * @param {string} text Текст статусу
@@ -72,12 +73,67 @@ export function hideStatus() {
 }
 
 /**
- * Показує модальне вікно помилки із заданим повідомленням
- * @param {string} message Повідомлення про помилку
+ * Рендерить вміст модального вікна для додавання нової справи
  */
-export function showError(message) {
-  errorModalBody.textContent = message;
-  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('errorModal'));
-  modal.show();
+export function renderAddTodoModal() {
+  modalDialog.className = "modal-dialog modal-dialog-centered";
+  modalContent.innerHTML = `
+    <div class="modal-header">
+      <h5 class="modal-title">Додати нове завдання</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+    <div class="modal-body">
+      <div class="mb-3">
+        <label for="todoTextInput" class="form-label">Опис завдання</label>
+        <input type="text" class="form-control" id="todoTextInput" placeholder="Що потрібно зробити?" required>
+        <div id="todoInputFeedback" class="invalid-feedback">
+          Будь ласка, введіть опис завдання.
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Скасувати</button>
+      <button type="button" class="btn btn-primary" id="saveTodoBtn">Зберегти</button>
+    </div>
+  `;
 }
 
+/**
+ * Рендерить вміст модального вікна для підтвердження видалення справи
+ */
+export function renderDeleteModal() {
+  modalDialog.className = "modal-dialog modal-dialog-centered";
+  modalContent.innerHTML = `
+    <div class="modal-header">
+      <h5 class="modal-title">Підтвердження видалення</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+    <div class="modal-body">
+      Ви впевнені, що хочете видалити це завдання?
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Скасувати</button>
+      <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Видалити</button>
+    </div>
+  `;
+}
+
+/**
+ * Рендерить вміст модального вікна для відображення помилки
+ * @param {string} message Повідомлення про помилку
+ */
+export function renderErrorModal(message) {
+  modalDialog.className = "modal-dialog modal-dialog-centered";
+  modalContent.innerHTML = `
+    <div class="modal-header bg-danger text-white">
+      <h5 class="modal-title">Помилка</h5>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+    <div class="modal-body">
+      ${message}
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Ок</button>
+    </div>
+  `;
+}
