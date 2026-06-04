@@ -12,7 +12,10 @@ import {
 
 import { 
   render, 
-  updateCounter 
+  updateCounter,
+  showStatus,
+  hideStatus,
+  showError
 } from './render.js';
 
 // Змінна для тимчасового збереження ID завдання, яке планується видалити
@@ -62,6 +65,7 @@ async function saveTodo() {
   }
 
   try {
+    showStatus('Збереження завдання...');
     // Додаємо в стан та очікуємо успішного збереження в Firebase
     await addTodo(text);
 
@@ -71,7 +75,9 @@ async function saveTodo() {
     // Оновлюємо UI
     refreshUI();
   } catch (error) {
-    alert('Помилка при збереженні завдання: ' + error.message);
+    showError('Помилка при збереженні завдання: ' + error.message);
+  } finally {
+    hideStatus();
   }
 }
 
@@ -81,12 +87,15 @@ async function saveTodo() {
  */
 async function checkTodo(id) {
   try {
+    showStatus('Оновлення статусу...');
     await toggleTodo(id);
     refreshUI();
   } catch (error) {
-    alert('Не вдалося оновити статус завдання: ' + error.message);
+    showError('Не вдалося оновити статус завдання: ' + error.message);
     // Відновлюємо початковий стан прапорця у DOM
     refreshUI();
+  } finally {
+    hideStatus();
   }
 }
 
@@ -105,10 +114,13 @@ function deleteTodo(id) {
 async function confirmDelete() {
   if (todoIdToDelete !== null) {
     try {
+      showStatus('Видалення завдання...');
       await deleteTodoFromState(todoIdToDelete);
       todoIdToDelete = null;
     } catch (error) {
-      alert('Не вдалося видалити завдання: ' + error.message);
+      showError('Не вдалося видалити завдання: ' + error.message);
+    } finally {
+      hideStatus();
     }
   }
   getDeleteModal().hide();
@@ -138,9 +150,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Завантажуємо існуючі завдання з Firebase перед початковим рендерингом
   try {
+    showStatus('Завантаження завдань...');
     await fetchTodos();
   } catch (error) {
-    alert('Не вдалося завантажити завдання: ' + error.message);
+    showError('Не вдалося завантажити завдання: ' + error.message);
+  } finally {
+    hideStatus();
   }
 
   // Початковий рендеринг при завантаженні сторінки

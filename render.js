@@ -50,3 +50,34 @@ export function updateCounter(counts) {
   itemCountSpan.textContent = counts.total;
   uncheckedCountSpan.textContent = counts.unchecked;
 }
+
+const statusContainer = document.getElementById('status-container');
+const statusText = document.getElementById('status-text');
+const errorModalBody = document.getElementById('errorModalBody');
+
+/**
+ * Показує індикатор завантаження з відповідним текстом
+ * @param {string} text Текст статусу
+ */
+export function showStatus(text = 'Завантаження...') {
+  statusText.textContent = text;
+  statusContainer.classList.remove('d-none');
+}
+
+/**
+ * Приховує індикатор завантаження
+ */
+export function hideStatus() {
+  statusContainer.classList.add('d-none');
+}
+
+/**
+ * Показує модальне вікно помилки із заданим повідомленням
+ * @param {string} message Повідомлення про помилку
+ */
+export function showError(message) {
+  errorModalBody.textContent = message;
+  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('errorModal'));
+  modal.show();
+}
+
