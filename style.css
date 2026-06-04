@@ -1,17 +1,13 @@
-/* style.css */
-/* Кастомні стилі для TODO App */
-
-/* Повноекранний розмитий напівпрозорий оверлей для спінера */
 #status-container {
   position: fixed;
   top: 0;
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-color: rgba(255, 255, 255, 0.2); /* підвищена прозорість за вибором користувача */
-  backdrop-filter: blur(6px); /* ефект розмиття фону */
+  background-color: rgba(255, 255, 255, 0.2); 
+  backdrop-filter: blur(6px); 
   -webkit-backdrop-filter: blur(6px);
-  z-index: 10000; /* поверх всіх модалок */
+  z-index: 10000; 
   display: flex;
   flex-direction: column;
   justify-content: center;

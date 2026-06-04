@@ -1,6 +1,4 @@
-// script.js
 // Головний контролер додатка
-
 import { 
   getTodos, 
   fetchTodos, 
@@ -26,27 +24,19 @@ let todoIdToDelete = null;
 // Отримуємо єдиний екземпляр модального вікна Bootstrap
 const getAppModal = () => bootstrap.Modal.getOrCreateInstance(document.getElementById('appModal'));
 
-/**
- * Оновити весь інтерфейс (рендеринг списку + лічильники)
- */
 function refreshUI() {
   const todos = getTodos();
   render(todos);
   updateCounter(getCounts());
 }
 
-/**
- * Відкрити модальне вікно для додавання нової задачі
- */
 function newTodo() {
-  // 1. Рендеримо форму додавання в модалку
   renderAddTodoModal();
 
   const input = document.getElementById('todoTextInput');
   input.value = '';
   input.classList.remove('is-invalid');
 
-  // 2. Навішуємо слухачі подій на динамічно створені елементи
   document.getElementById('saveTodoBtn').addEventListener('click', saveTodo);
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
@@ -54,7 +44,6 @@ function newTodo() {
     }
   });
 
-  // 3. Показуємо модалку
   const modal = getAppModal();
   modal.show();
 
@@ -65,9 +54,6 @@ function newTodo() {
   }, { once: true });
 }
 
-/**
- * Зберегти нову задачу (викликається при натисканні "Зберегти" або Enter)
- */
 async function saveTodo() {
   const input = document.getElementById('todoTextInput');
   const text = input.value.trim();
@@ -92,11 +78,6 @@ async function saveTodo() {
     hideStatus();
   }
 }
-
-/**
- * Перемкнути статус виконання задачі
- * @param {number|string} id 
- */
 async function checkTodo(id) {
   try {
     showStatus('Оновлення статусу...');
@@ -111,26 +92,16 @@ async function checkTodo(id) {
   }
 }
 
-/**
- * Запустити процес видалення задачі (відкриває модальне вікно підтвердження)
- * @param {number|string} id 
- */
 function deleteTodo(id) {
   todoIdToDelete = id;
   
-  // 1. Рендеримо вікно підтвердження у модалку
   renderDeleteModal();
 
-  // 2. Навішуємо обробник події підтвердження
   document.getElementById('confirmDeleteBtn').addEventListener('click', confirmDelete);
 
-  // 3. Показуємо модалку
   getAppModal().show();
 }
 
-/**
- * Підтвердити видалення задачі (викликається з модального вікна підтвердження)
- */
 async function confirmDelete() {
   if (todoIdToDelete !== null) {
     try {
@@ -147,10 +118,6 @@ async function confirmDelete() {
   refreshUI();
 }
 
-/**
- * Відображає помилку через універсальне модальне вікно
- * @param {string} message Повідомлення про помилку
- */
 function showError(message) {
   renderErrorModal(message);
   getAppModal().show();

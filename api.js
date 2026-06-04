@@ -1,13 +1,5 @@
-// api.js
-// Модуль для прямої роботи з мережею (Firebase REST API)
-
 const FIREBASE_URL = 'https://uni-js-lab-07-default-rtdb.europe-west1.firebasedatabase.app';
 
-/**
- * Допоміжна функція для вилучення детального опису помилки з відповіді Firebase
- * @param {Response} response Об'єкт відповіді fetch
- * @returns {Promise<Error>} Об'єкт помилки із детальним описом
- */
 async function handleResponseError(response) {
   let message = `Помилка сервера: ${response.status} ${response.statusText || ''}`;
   try {
@@ -25,10 +17,6 @@ async function handleResponseError(response) {
   return new Error(message);
 }
 
-/**
- * Завантажити список справ з Firebase
- * @returns {Promise<Array>} Масив справ
- */
 export async function fetchTodos() {
   const response = await fetch(`${FIREBASE_URL}/todos.json`);
   
@@ -51,11 +39,6 @@ export async function fetchTodos() {
   }));
 }
 
-/**
- * Створити нову справу в Firebase
- * @param {string} text Текст завдання
- * @returns {Promise<Object>} Створений об'єкт справи з Firebase ID
- */
 export async function createTodo(text) {
   const newTodoItem = {
     text: text.trim(),
@@ -84,12 +67,6 @@ export async function createTodo(text) {
   };
 }
 
-/**
- * Оновити статус виконання справи в Firebase
- * @param {string} id ID справи
- * @param {boolean} completed Новий статус виконання
- * @returns {Promise<Object>} Оновлені дані
- */
 export async function updateTodoStatus(id, completed) {
   const response = await fetch(`${FIREBASE_URL}/todos/${id}.json`, {
     method: 'PATCH',
@@ -107,11 +84,6 @@ export async function updateTodoStatus(id, completed) {
   return await response.json();
 }
 
-/**
- * Видалити справу з Firebase
- * @param {string} id ID справи
- * @returns {Promise<void>}
- */
 export async function deleteTodo(id) {
   const response = await fetch(`${FIREBASE_URL}/todos/${id}.json`, {
     method: 'DELETE'
