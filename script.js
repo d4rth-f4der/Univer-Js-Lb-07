@@ -51,7 +51,7 @@ function newTodo() {
 /**
  * Зберегти нову задачу (викликається при натисканні "Зберегти" або Enter)
  */
-function saveTodo() {
+async function saveTodo() {
   const input = document.getElementById('todoTextInput');
   const text = input.value.trim();
 
@@ -60,14 +60,18 @@ function saveTodo() {
     return;
   }
 
-  // Додаємо в стан
-  addTodo(text);
+  try {
+    // Додаємо в стан та очікуємо успішного збереження в Firebase
+    await addTodo(text);
 
-  // Закриваємо модальне вікно
-  getAddModal().hide();
+    // Закриваємо модальне вікно
+    getAddModal().hide();
 
-  // Оновлюємо UI
-  refreshUI();
+    // Оновлюємо UI
+    refreshUI();
+  } catch (error) {
+    alert('Помилка при збереженні завдання: ' + error.message);
+  }
 }
 
 /**

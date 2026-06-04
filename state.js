@@ -1,21 +1,15 @@
 // state.js
 // Модуль для роботи із даними (станом) додатка
 
-// Намагаємося отримати збережені дані з Local Storage.
-// Якщо даних немає — використовуємо початковий список із трьох завдань.
-const savedTodos = localStorage.getItem('todos');
-let todos = savedTodos ? JSON.parse(savedTodos) : [
+const FIREBASE_URL = 'https://uni-js-lab-07-default-rtdb.europe-west1.firebasedatabase.app';
+
+// Тимчасово залишаємо початковий список із трьох завдань у пам'яті.
+// Після інтеграції GET-запиту цей список будемо завантажувати з бази.
+let todos = [
   { id: 1, text: 'Вивчити HTML', completed: true },
   { id: 2, text: 'Вивчити CSS', completed: true },
   { id: 3, text: 'Вивчити JavaScript', completed: false }
 ];
-
-/**
- * Зберегти поточний список справ у Local Storage
- */
-function saveToLocalStorage() {
-  localStorage.setItem('todos', JSON.stringify(todos));
-}
 
 /**
  * Отримати поточний список справ
@@ -26,23 +20,48 @@ export function getTodos() {
 }
 
 /**
- * Додати нову задачу в масив та зберегти зміни
+ * Додати нову задачу в масив та зберегти зміни в Firebase
  * @param {string} text Текст завдання
- * @returns {Object} Створений об'єкт завдання
+ * @returns {Promise<Object>} Створений об'єкт завдання
  */
-export function addTodo(text) {
+export async function addTodo(text) {
   const newTodoItem = {
-    id: Date.now(),
     text: text.trim(),
     completed: false
   };
-  todos.push(newTodoItem);
-  saveToLocalStorage(); // Зберігаємо оновлений список у сховище
-  return newTodoItem;
+
+  try {
+    const response = await fetch(`${FIREBASE_URL}/todos.json`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(newTodoItem)
+    });
+
+    if (!response.ok) {
+      throw new Error('Помилка при збереженні завдання на сервері');
+    }
+
+    const data = await response.json();
+    
+    // Використовуємо унікальне поле `name` з відповіді Firebase як ID завдання
+    const createdTodo = {
+      id: data.name,
+      text: newTodoItem.text,
+      completed: newTodoItem.completed
+    };
+
+    todos.push(createdTodo);
+    return createdTodo;
+  } catch (error) {
+    console.error('Помилка у функції addTodo:', error);
+    throw error;
+  }
 }
 
 /**
- * Перемкнути статус виконання завдання та зберегти зміни
+ * Перемкнути статус виконання завдання локально (до впровадження PATCH)
  * @param {number|string} id ID завдання
  * @returns {Object|undefined} Змінене завдання
  */
@@ -50,20 +69,18 @@ export function toggleTodo(id) {
   const todo = todos.find(t => t.id === id);
   if (todo) {
     todo.completed = !todo.completed;
-    saveToLocalStorage(); // Зберігаємо оновлений список у сховище
   }
   return todo;
 }
 
 /**
- * Видалити завдання з масиву за його ID та зберегти зміни
+ * Видалити завдання з масиву локально (до впровадження DELETE)
  * @param {number|string} id ID завдання
  */
 export function deleteTodoFromState(id) {
   const index = todos.findIndex(t => t.id === id);
   if (index !== -1) {
     todos.splice(index, 1);
-    saveToLocalStorage(); // Зберігаємо оновлений список у сховище
   }
 }
 
@@ -76,3 +93,4 @@ export function getCounts() {
   const unchecked = todos.filter(t => !t.completed).length;
   return { total, unchecked };
 }
+
