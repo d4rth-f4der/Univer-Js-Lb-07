@@ -1,0 +1,126 @@
+// script.js
+// Головний контролер додатка
+
+import { 
+  getTodos, 
+  addTodo, 
+  toggleTodo, 
+  deleteTodoFromState, 
+  getCounts 
+} from './state.js';
+
+import { 
+  render, 
+  updateCounter 
+} from './render.js';
+
+// Змінна для тимчасового збереження ID завдання, яке планується видалити
+let todoIdToDelete = null;
+
+// Отримуємо екземпляри модальних вікон Bootstrap
+const getAddModal = () => bootstrap.Modal.getOrCreateInstance(document.getElementById('addTodoModal'));
+const getDeleteModal = () => bootstrap.Modal.getOrCreateInstance(document.getElementById('deleteConfirmModal'));
+
+/**
+ * Оновити весь інтерфейс (рендеринг списку + лічильники)
+ */
+function refreshUI() {
+  const todos = getTodos();
+  render(todos);
+  updateCounter(getCounts());
+}
+
+/**
+ * Відкрити модальне вікно для додавання нової задачі
+ */
+function newTodo() {
+  const input = document.getElementById('todoTextInput');
+  input.value = '';
+  input.classList.remove('is-invalid');
+
+  const modal = getAddModal();
+  modal.show();
+
+  // Фокусуємо поле введення після показу модалки
+  const modalElement = document.getElementById('addTodoModal');
+  modalElement.addEventListener('shown.bs.modal', () => {
+    input.focus();
+  }, { once: true });
+}
+
+/**
+ * Зберегти нову задачу (викликається при натисканні "Зберегти" або Enter)
+ */
+function saveTodo() {
+  const input = document.getElementById('todoTextInput');
+  const text = input.value.trim();
+
+  if (text === '') {
+    input.classList.add('is-invalid');
+    return;
+  }
+
+  // Додаємо в стан
+  addTodo(text);
+
+  // Закриваємо модальне вікно
+  getAddModal().hide();
+
+  // Оновлюємо UI
+  refreshUI();
+}
+
+/**
+ * Перемкнути статус виконання задачі
+ * @param {number|string} id 
+ */
+function checkTodo(id) {
+  toggleTodo(id);
+  refreshUI();
+}
+
+/**
+ * Запустити процес видалення задачі (відкриває модальне вікно підтвердження)
+ * @param {number|string} id 
+ */
+function deleteTodo(id) {
+  todoIdToDelete = id;
+  getDeleteModal().show();
+}
+
+/**
+ * Підтвердити видалення задачі (викликається з модального вікна підтвердження)
+ */
+function confirmDelete() {
+  if (todoIdToDelete !== null) {
+    deleteTodoFromState(todoIdToDelete);
+    todoIdToDelete = null;
+  }
+  getDeleteModal().hide();
+  refreshUI();
+}
+
+// Прив'язуємо функції до глобального об'єкту window, 
+// щоб інлайнові обробники onclick/onchange в HTML/шаблонах могли їх викликати
+window.newTodo = newTodo;
+window.checkTodo = checkTodo;
+window.deleteTodo = deleteTodo;
+
+// Налаштування слухачів подій для модальних вікон
+document.addEventListener('DOMContentLoaded', () => {
+  // Кнопка збереження завдання
+  document.getElementById('saveTodoBtn').addEventListener('click', saveTodo);
+
+  // Додавання завдання при натисканні клавіші Enter у полі введення
+  document.getElementById('todoTextInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      saveTodo();
+    }
+  });
+
+  // Кнопка підтвердження видалення завдання
+  document.getElementById('confirmDeleteBtn').addEventListener('click', confirmDelete);
+
+  // Початковий рендеринг при завантаженні сторінки
+  refreshUI();
+});
