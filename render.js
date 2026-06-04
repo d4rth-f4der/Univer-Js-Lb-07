@@ -21,14 +21,14 @@ export function renderTodo(todo) {
         class="form-check-input me-2" 
         id="${todo.id}" 
         ${isChecked} 
-        onchange="checkTodo(${todo.id})" 
+        onchange="checkTodo('${todo.id}')" 
       />
       <label for="${todo.id}">
         <span class="${textClass}">${todo.text}</span>
       </label>
       <button 
         class="btn btn-danger btn-sm float-end" 
-        onclick="deleteTodo(${todo.id})"
+        onclick="deleteTodo('${todo.id}')"
       >delete</button>
     </li>
   `;

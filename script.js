@@ -79,9 +79,15 @@ async function saveTodo() {
  * Перемкнути статус виконання задачі
  * @param {number|string} id 
  */
-function checkTodo(id) {
-  toggleTodo(id);
-  refreshUI();
+async function checkTodo(id) {
+  try {
+    await toggleTodo(id);
+    refreshUI();
+  } catch (error) {
+    alert('Не вдалося оновити статус завдання: ' + error.message);
+    // Відновлюємо початковий стан прапорця у DOM
+    refreshUI();
+  }
 }
 
 /**
@@ -96,10 +102,14 @@ function deleteTodo(id) {
 /**
  * Підтвердити видалення задачі (викликається з модального вікна підтвердження)
  */
-function confirmDelete() {
+async function confirmDelete() {
   if (todoIdToDelete !== null) {
-    deleteTodoFromState(todoIdToDelete);
-    todoIdToDelete = null;
+    try {
+      await deleteTodoFromState(todoIdToDelete);
+      todoIdToDelete = null;
+    } catch (error) {
+      alert('Не вдалося видалити завдання: ' + error.message);
+    }
   }
   getDeleteModal().hide();
   refreshUI();

@@ -108,26 +108,60 @@ export async function addTodo(text) {
 }
 
 /**
- * Перемкнути статус виконання завдання локально (до впровадження PATCH)
+ * Перемкнути статус виконання завдання в Firebase та локально
  * @param {number|string} id ID завдання
- * @returns {Object|undefined} Змінене завдання
+ * @returns {Promise<Object|undefined>} Змінене завдання
  */
-export function toggleTodo(id) {
+export async function toggleTodo(id) {
   const todo = todos.find(t => t.id === id);
-  if (todo) {
-    todo.completed = !todo.completed;
+  if (!todo) return undefined;
+
+  const newCompleted = !todo.completed;
+
+  try {
+    const response = await fetch(`${FIREBASE_URL}/todos/${id}.json`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ completed: newCompleted })
+    });
+
+    if (!response.ok) {
+      const error = await handleResponseError(response);
+      throw error;
+    }
+
+    todo.completed = newCompleted;
+    return todo;
+  } catch (error) {
+    console.error('Помилка у функції toggleTodo:', error);
+    throw error;
   }
-  return todo;
 }
 
 /**
- * Видалити завдання з масиву локально (до впровадження DELETE)
+ * Видалити завдання з масиву та з бази даних Firebase
  * @param {number|string} id ID завдання
  */
-export function deleteTodoFromState(id) {
-  const index = todos.findIndex(t => t.id === id);
-  if (index !== -1) {
-    todos.splice(index, 1);
+export async function deleteTodoFromState(id) {
+  try {
+    const response = await fetch(`${FIREBASE_URL}/todos/${id}.json`, {
+      method: 'DELETE'
+    });
+
+    if (!response.ok) {
+      const error = await handleResponseError(response);
+      throw error;
+    }
+
+    const index = todos.findIndex(t => t.id === id);
+    if (index !== -1) {
+      todos.splice(index, 1);
+    }
+  } catch (error) {
+    console.error('Помилка у функції deleteTodoFromState:', error);
+    throw error;
   }
 }
 
