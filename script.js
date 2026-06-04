@@ -3,6 +3,7 @@
 
 import { 
   getTodos, 
+  fetchTodos,
   addTodo, 
   toggleTodo, 
   deleteTodoFromState, 
@@ -111,7 +112,7 @@ window.checkTodo = checkTodo;
 window.deleteTodo = deleteTodo;
 
 // Налаштування слухачів подій для модальних вікон
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   // Кнопка збереження завдання
   document.getElementById('saveTodoBtn').addEventListener('click', saveTodo);
 
@@ -124,6 +125,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Кнопка підтвердження видалення завдання
   document.getElementById('confirmDeleteBtn').addEventListener('click', confirmDelete);
+
+  // Завантажуємо існуючі завдання з Firebase перед початковим рендерингом
+  try {
+    await fetchTodos();
+  } catch (error) {
+    alert('Не вдалося завантажити завдання: ' + error.message);
+  }
 
   // Початковий рендеринг при завантаженні сторінки
   refreshUI();

@@ -3,13 +3,25 @@
 
 const FIREBASE_URL = 'https://uni-js-lab-07-default-rtdb.europe-west1.firebasedatabase.app';
 
-// Тимчасово залишаємо початковий список із трьох завдань у пам'яті.
-// Після інтеграції GET-запиту цей список будемо завантажувати з бази.
-let todos = [
-  { id: 1, text: 'Вивчити HTML', completed: true },
-  { id: 2, text: 'Вивчити CSS', completed: true },
-  { id: 3, text: 'Вивчити JavaScript', completed: false }
-];
+// Масив для збереження завдань у пам'яті
+let todos = [];
+
+async function handleResponseError(response) {
+  let message = `Помилка сервера: ${response.status} ${response.statusText || ''}`;
+  try {
+    const errorData = await response.json();
+    if (errorData && errorData.error) {
+      if (typeof errorData.error === 'string') {
+        message = errorData.error;
+      } else if (errorData.error.message) {
+        message = errorData.error.message;
+      }
+    }
+  } catch (e) {
+    // Якщо відповідь не в форматі JSON, залишаємо дефолтне повідомлення
+  }
+  return new Error(message);
+}
 
 /**
  * Отримати поточний список справ
@@ -17,6 +29,40 @@ let todos = [
  */
 export function getTodos() {
   return todos;
+}
+
+/**
+ * Завантажити список справ з Firebase та оновити локальний стан
+ * @returns {Promise<Array>} Завантажений список справ
+ */
+export async function fetchTodos() {
+  try {
+    const response = await fetch(`${FIREBASE_URL}/todos.json`);
+    
+    if (!response.ok) {
+      const error = await handleResponseError(response);
+      throw error;
+    }
+    
+    const data = await response.json();
+    
+    // Якщо в базі немає записів, Firebase поверне null
+    if (data === null) {
+      todos = [];
+    } else {
+      // Перетворюємо об'єкт з Firebase { id: { text, completed } } в масив
+      todos = Object.entries(data).map(([id, value]) => ({
+        id: id,
+        text: value.text,
+        completed: value.completed
+      }));
+    }
+    
+    return todos;
+  } catch (error) {
+    console.error('Помилка у функції fetchTodos:', error);
+    throw error;
+  }
 }
 
 /**
@@ -40,7 +86,8 @@ export async function addTodo(text) {
     });
 
     if (!response.ok) {
-      throw new Error('Помилка при збереженні завдання на сервері');
+      const error = await handleResponseError(response);
+      throw error;
     }
 
     const data = await response.json();
@@ -93,4 +140,3 @@ export function getCounts() {
   const unchecked = todos.filter(t => !t.completed).length;
   return { total, unchecked };
 }
-
